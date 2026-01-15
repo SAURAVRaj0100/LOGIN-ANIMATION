@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Animated Login</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    overflow:hidden;
+    background:#eee;
+}
+
+/* LAYOUT */
+.left,.right{
+    width:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* CHARACTERS */
+.characters{
+    display:flex;
+    gap:20px;
+}
+
+/* BASE CHAR */
+.char{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    animation-fill-mode:forwards;
+}
+
+/* SHAPES */
+.purple{width:80px;height:130px;background:#6a00ff;border-radius:10px}
+.black{width:55px;height:110px;background:#111;border-radius:8px}
+.yellow{
+    width:80px;
+    height:80px;
+    background:#ffd400;
+    border-radius:50%; /* FULL CIRCLE */
+}
+.orange{
+    width:140px;
+    height:70px;
+    background:#ff7a00;
+    border-radius:140px 140px 0 0; /* HALF CIRCLE */
+}
+
+/* EYES */
+.eyes{
+    display:flex;
+    gap:8px;
+    margin-top:25px;
+}
+.eye{
+    width:14px;height:14px;
+    background:#fff;border-radius:50%;
+    position:relative;
+}
+.pupil{
+    width:6px;height:6px;
+    background:#000;border-radius:50%;
+    position:absolute;top:4px;left:4px;
+}
+
+/* MOUTH */
+.mouth{
+    width:20px;height:6px;
+    margin-top:10px;
+    background:#000;
+    border-radius:0 0 20px 20px;
+    transition:.3s;
+}
+.sad .mouth{
+    border-radius:20px 20px 0 0;
+}
+
+/* LOGIN */
+.login{
+    background:#fff;
+    padding:30px;
+    width:260px;
+    border-radius:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+.login input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+}
+.login button{
+    width:100%;
+    padding:10px;
+    background:#6a00ff;
+    color:#fff;
+    border:none;
+    cursor:pointer;
+}
+
+/* SHAKE */
+.shake{animation:shake .3s}
+@keyframes shake{
+    0%{transform:translateX(0)}
+    25%{transform:translateX(-6px)}
+    50%{transform:translateX(6px)}
+    75%{transform:translateX(-6px)}
+    100%{transform:translateX(0)}
+}
+
+/* ENTRY ANIMATIONS */
+@keyframes fromLeft{
+    from{transform:translateX(-300px)}
+    to{transform:translateX(0)}
+}
+@keyframes fromTop{
+    from{transform:translateY(-300px)}
+    to{transform:translateY(0)}
+}
+@keyframes fromBottom{
+    from{transform:translateY(300px) scale(.3)}
+    to{transform:translateY(0) scale(1)}
+}
+@keyframes fromRotate{
+    from{transform:rotate(180deg) scale(0)}
+    to{transform:rotate(0) scale(1)}
+}
+
+/* ASSIGN MOTION */
+.purple{animation:fromLeft 1s ease}
+.black{animation:fromTop 1s ease}
+.yellow{animation:fromBottom 1.2s ease}
+.orange{animation:fromRotate 1.3s ease}
+
+</style>
+</head>
+
+<body>
+
+<!-- LEFT -->
+<div class="left">
+    <div class="characters" id="chars">
+
+        <div class="char purple">
+            <div class="eyes">
+                <div class="eye"><div class="pupil"></div></div>
+                <div class="eye"><div class="pupil"></div></div>
+            </div>
+            <div class="mouth"></div>
+        </div>
+
+        <div class="char black">
+            <div class="eyes">
+                <div class="eye"><div class="pupil"></div></div>
+                <div class="eye"><div class="pupil"></div></div>
+            </div>
+            <div class="mouth"></div>
+        </div>
+
+        <div class="char yellow">
+            <div class="eyes">
+                <div class="eye"><div class="pupil"></div></div>
+            </div>
+            <div class="mouth"></div>
+        </div>
+
+        <div class="char orange">
+            <div class="eyes">
+                <div class="eye"><div class="pupil"></div></div>
+            </div>
+            <div class="mouth"></div>
+        </div>
+
+    </div>
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+    <div class="login" id="box">
+        <h2>Login</h2>
+        <input id="u" placeholder="Username">
+        <input id="p" type="password" placeholder="Password">
+        <button onclick="check()">Login</button>
+    </div>
+</div>
+
+<script>
+const pupils=document.querySelectorAll(".pupil");
+const chars=document.getElementById("chars");
+const all=document.querySelectorAll(".char");
+const box=document.getElementById("box");
+
+document.addEventListener("mousemove",e=>{
+    pupils.forEach(p=>{
+        const r=p.parentElement.getBoundingClientRect();
+        const a=Math.atan2(e.clientY-(r.top+r.height/2),
+                           e.clientX-(r.left+r.width/2));
+        p.style.transform=`translate(${Math.cos(a)*4}px,${Math.sin(a)*4}px)`;
+    });
+    chars.style.transform=`translate(${e.clientX/80}px,${e.clientY/80}px)`;
+});
+
+function check(){
+    if(u.value!=="admin"||p.value!=="1234"){
+        box.classList.add("shake");
+        all.forEach(c=>c.classList.add("sad"));
+        setTimeout(()=>box.classList.remove("shake"),300);
+    }else{
+        all.forEach(c=>c.classList.remove("sad"));
+        alert("Login Successful");
+    }
+}
+</script>
+
+</body>
+</html>
